@@ -1,0 +1,547 @@
+{
+  "role": "committee",
+  "title": "Committee workspace",
+  "description": "Deliberate on assigned cases, record votes, and review the evidence behind decisions.",
+  "metrics": [
+    [
+      "listCommitteeCases",
+      "Committee cases"
+    ],
+    [
+      "listPassports",
+      "Issued passports"
+    ],
+    [
+      "listInbox",
+      "Unread updates",
+      {
+        "unread": "true"
+      }
+    ]
+  ],
+  "queues": [
+    "cases",
+    "passports",
+    "inbox"
+  ],
+  "sections": [
+    {
+      "slug": "cases",
+      "title": "Deliberations",
+      "lead": "Open an assigned case and record a quorum vote.",
+      "blocks": [
+        {
+          "id": "listCommitteeCases",
+          "label": "Cases for deliberation",
+          "bind": {
+            "application_id": "id"
+          },
+          "children": [
+            {
+              "id": "getApplication",
+              "label": "Case brief",
+              "children": [
+                {
+                  "id": "recordCommitteeVote",
+                  "label": "Record vote",
+                  "confirm": true
+                },
+                {
+                  "id": "getApplicationDecisionContext",
+                  "label": "Decision context"
+                },
+                {
+                  "id": "documents",
+                  "label": "Case evidence",
+                  "bind": {
+                    "document_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "getDocument",
+                      "label": "Read document"
+                    },
+                    {
+                      "id": "downloadDocument",
+                      "label": "Preview original",
+                      "preview": true
+                    }
+                  ],
+                  "virtual": true
+                },
+                {
+                  "id": "listApplicationEvaluations",
+                  "label": "Evaluation history",
+                  "bind": {
+                    "evaluation_id": "id"
+                  },
+                  "children": [
+                    {
+                      "id": "reproduceApplicationEvaluation",
+                      "label": "Reproduce evaluation"
+                    }
+                  ]
+                },
+                {
+                  "id": "listApplicationAudit",
+                  "label": "Case timeline"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "passports",
+      "title": "Issued passports",
+      "lead": "View scholarships awarded through the committee process.",
+      "blocks": [
+        {
+          "id": "listPassports",
+          "label": "Scholar passports"
+        }
+      ]
+    },
+    {
+      "slug": "inbox",
+      "title": "Notifications",
+      "lead": "Read updates and requests from CertiScholar.",
+      "blocks": [
+        {
+          "id": "listInbox",
+          "label": "Inbox",
+          "bind": {
+            "notification_id": "id"
+          },
+          "children": [
+            {
+              "id": "markInboxItemRead",
+              "label": "Mark as read",
+              "hide": {
+                "readAt": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "operations": {
+    "downloadDocument": {
+      "path": "/api/v1/documents/{document_id}/content/",
+      "method": "GET",
+      "label": "Download an audited private attachment",
+      "auth": true,
+      "params": [
+        {
+          "name": "document_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": true
+    },
+    "getApplication": {
+      "path": "/api/v1/applications/{application_id}/",
+      "method": "GET",
+      "label": "Read an accessible application and recent evaluations",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getApplicationDecisionContext": {
+      "path": "/api/v1/applications/{application_id}/decision-context/",
+      "method": "GET",
+      "label": "Read separate eligibility, merit, allocation and committee stages",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "getDocument": {
+      "path": "/api/v1/documents/{document_id}/",
+      "method": "GET",
+      "label": "Read status and fields for an accessible document",
+      "auth": true,
+      "params": [
+        {
+          "name": "document_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listApplicationAudit": {
+      "path": "/api/v1/applications/{application_id}/audit/",
+      "method": "GET",
+      "label": "Read institution-scoped workflow events as an administrator",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listApplicationEvaluations": {
+      "path": "/api/v1/applications/{application_id}/evaluations/",
+      "method": "GET",
+      "label": "List evaluation versions for an assigned committee member or authorized administrator",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listCommitteeCases": {
+      "path": "/api/v1/committee/cases/",
+      "method": "GET",
+      "label": "List assigned committee cases or the administrator's institution cases",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "DOCUMENTS_PENDING",
+              "PROCESSING",
+              "UNDER_REVIEW",
+              "NEEDS_REUPLOAD",
+              "ELIGIBILITY_PENDING",
+              "COMMITTEE_REVIEW",
+              "FINAL_AWARDED",
+              "FINAL_NOT_AWARDED",
+              "DEFERRED",
+              "WITHDRAWN"
+            ]
+          },
+          "description": "Filter by application state"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listInbox": {
+      "path": "/api/v1/notifications/inbox/",
+      "method": "GET",
+      "label": "List the student?s own notifications",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        },
+        {
+          "name": "unread",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "true",
+              "false"
+            ]
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "listPassports": {
+      "path": "/api/v1/committee/passports/",
+      "method": "GET",
+      "label": "List passports for accessible cases",
+      "auth": true,
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50
+          },
+          "description": "Maximum items per page"
+        },
+        {
+          "name": "offset",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0
+          },
+          "description": "Offset from the start of the stable ordering"
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "markInboxItemRead": {
+      "path": "/api/v1/notifications/inbox/{notification_id}/read/",
+      "method": "POST",
+      "label": "Mark an owned notification as read",
+      "auth": true,
+      "params": [
+        {
+          "name": "notification_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    },
+    "recordCommitteeVote": {
+      "path": "/api/v1/committee/cases/{application_id}/vote/",
+      "method": "POST",
+      "label": "Cast one durable vote as an assigned committee member",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "If-Match",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string"
+          },
+          "description": "When supplied, requires the exact ETag from the latest application response."
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+          },
+          "description": "Safe retry for the same authenticated command and payload. Reuse with different input returns 409."
+        }
+      ],
+      "body": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT",
+              "DEFER"
+            ]
+          },
+          "remarks": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "no_conflict": {
+            "type": "boolean",
+            "description": "Must be true for a governed committee vote."
+          },
+          "override_basis": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Required policy reference when voting against a provisional seat."
+          }
+        },
+        "required": [
+          "decision",
+          "remarks"
+        ],
+        "additionalProperties": false
+      },
+      "contentType": "application/json",
+      "binary": false
+    },
+    "reproduceApplicationEvaluation": {
+      "path": "/api/v1/applications/{application_id}/evaluations/{evaluation_id}/reproduction/",
+      "method": "GET",
+      "label": "Recompute a stored evaluation from frozen inputs",
+      "auth": true,
+      "params": [
+        {
+          "name": "application_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "evaluation_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "body": null,
+      "contentType": null,
+      "binary": false
+    }
+  },
+  "schemas": {}
+}
