@@ -4,6 +4,7 @@ import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recha
 import { call } from './api.js'
 import { getAnalyticsOverview, getOnboarding } from './ui/accountApi.js'
 import { DoubleBezelCard, RiskBadge } from './ui/RadixUI.jsx'
+import EmptyScenario from './ui/EmptyScenario.jsx'
 
 export default function Overview({ config, runtime }) {
   const token = runtime.token
@@ -88,9 +89,11 @@ export default function Overview({ config, runtime }) {
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="cs-muted" style={{ margin: '18px 0' }}>
-              {token ? 'No committee cases available yet in the active cycle.' : 'Sign in as a Committee Member to view live decision progress.'}
-            </p>
+            <EmptyScenario
+              variant="velocity"
+              title={token ? 'No active cases' : 'Decision progress'}
+              description={token ? 'No committee cases available yet in the active cycle.' : 'Sign in as a Committee Member to view live decision progress.'}
+            />
           )}
         </DoubleBezelCard>
 
@@ -116,9 +119,12 @@ export default function Overview({ config, runtime }) {
                 />
               </a>
             )) : (
-              <p className="cs-muted" style={{ margin: '6px 0' }}>
-                {token ? 'No assigned applications awaiting your vote.' : 'Sign in to review assigned deliberation candidates.'}
-              </p>
+              <EmptyScenario
+                variant="committee"
+                compact
+                title={token ? 'No pending votes' : 'Candidate dossier'}
+                description={token ? 'No assigned applications awaiting your vote.' : 'Sign in to review assigned candidates.'}
+              />
             )}
             <a className="cs-button cs-primary cs-small" href="#/deliberation">Open Deliberation Board</a>
           </div>
