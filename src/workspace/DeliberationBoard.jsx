@@ -173,8 +173,10 @@ export default function DeliberationBoard({ runtime }) {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <FileText size={15} />
                           <div>
-                            <strong style={{ display: 'block', fontSize: 13 }}>{doc.fileName}</strong>
-                            <span style={{ fontSize: 11.5, color: 'var(--cs-muted)' }}>{doc.docType} | {doc.status}</span>
+                            <strong style={{ display: 'block', fontSize: 13 }}>{doc.customLabel || doc.fileName}</strong>
+                            <span style={{ fontSize: 11.5, color: 'var(--cs-muted)' }}>
+                              {doc.customLabel ? `${doc.fileName} · ` : ''}{doc.docType} | {doc.status}
+                            </span>
                           </div>
                         </div>
                         <div style={{ display: 'flex', gap: 6 }}>
@@ -187,6 +189,25 @@ export default function DeliberationBoard({ runtime }) {
                         </div>
                       </div>
                     ))}
+                  </div>
+                )}
+
+                {detail.customResponses && Object.keys(detail.customResponses).length > 0 && (
+                  <div style={{ display: 'grid', gap: 8, padding: 12, borderRadius: 12, background: 'var(--cs-bg)', border: '1px solid var(--cs-line)' }}>
+                    <strong style={{ fontSize: 13 }}>Candidate Additional Step Responses</strong>
+                    <dl className="cs-record">
+                      {Object.entries(detail.customResponses).map(([key, val]) => {
+                        const matched = (detail.scheme?.customSteps || [])
+                          .flatMap(st => st.fields || [])
+                          .find(fld => fld.key === key)
+                        return (
+                          <div key={key}>
+                            <dt>{matched?.label || key}</dt>
+                            <dd>{typeof val === 'boolean' ? (val ? 'Yes' : 'No') : String(val)}</dd>
+                          </div>
+                        )
+                      })}
+                    </dl>
                   </div>
                 )}
 
