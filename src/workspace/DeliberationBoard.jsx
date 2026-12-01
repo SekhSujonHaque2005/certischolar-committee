@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Award, CheckCircle2, Gavel, Scale, ShieldAlert } from 'lucide-react'
-import { call } from './api.js'
+import { ArrowDownToLine, Award, CheckCircle2, Eye, FileText, Gavel, Scale, ShieldAlert } from 'lucide-react'
+import { call, saveFile } from './api.js'
 import AiDraftButton from './ui/AiDraftButton.jsx'
 import ApplicationChat from './ui/ApplicationChat.jsx'
-import { AriaListbox, DoubleBezelCard, RadixProgress, RiskBadge } from './ui/RadixUI.jsx'
+import DocumentViewer, { detectDocumentInfo } from './ui/DocumentViewer.jsx'
+import { AriaListbox, DoubleBezelCard, RadixDialog, RadixProgress, RiskBadge } from './ui/RadixUI.jsx'
 
 export default function DeliberationBoard({ runtime }) {
   const token = runtime.token
@@ -16,6 +17,40 @@ export default function DeliberationBoard({ runtime }) {
   const [coiConfirmed, setCoiConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState(null)
+  const [viewerOpen, setViewerOpen] = useState(false)
+  const [viewerDoc, setViewerDoc] = useState(null)
+  const [loadingDocId, setLoadingDocId] = useState('')
+
+  async function inspectCandidateDoc(doc, { downloadOnly = false } = {}) {
+    if (!token || !doc?.id || loadingDocId) return
+    setLoadingDocId(doc.id)
+    try {
+      const res = await call('downloadDocument', { token, params: { document_id: doc.id } })
+      if (!(res.data instanceof Blob)) throw new Error('Unable to load document file.')
+      const info = await detectDocumentInfo(res.data, {
+        fallbackName: doc.fileName,
+        fallbackMime: doc.mimeType,
+        headers: res.headers,
+      })
+      if (downloadOnly) {
+        saveFile(res.data, info.fileName)
+        return
+      }
+      if (viewerDoc?.url) URL.revokeObjectURL(viewerDoc.url)
+      setViewerDoc({
+        blob: res.data,
+        url: URL.createObjectURL(res.data),
+        fileName: info.fileName,
+        mimeType: info.mimeType,
+        docType: doc.docType,
+      })
+      setViewerOpen(true)
+    } catch (err) {
+      setNotice({ kind: 'error', text: err.message })
+    } finally {
+      setLoadingDocId('')
+    }
+  }
 
   useEffect(() => {
     if (!token) return
@@ -130,6 +165,31 @@ export default function DeliberationBoard({ runtime }) {
                   <div><dt>Benefit Tier</dt><dd>{detail.scheme?.benefit || 'Governed fee waiver'}</dd></div>
                 </dl>
 
+                {(detail.documents || []).length > 0 && (
+                  <div style={{ display: 'grid', gap: 8, padding: 12, borderRadius: 12, background: 'var(--cs-bg)', border: '1px solid var(--cs-line)' }}>
+                    <strong style={{ fontSize: 13 }}>Candidate Supporting Documents ({detail.documents.length})</strong>
+                    {detail.documents.map(doc => (
+                      <div key={doc.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 10, background: '#fff', border: '1px solid var(--cs-line)', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <FileText size={15} />
+                          <div>
+                            <strong style={{ display: 'block', fontSize: 13 }}>{doc.fileName}</strong>
+                            <span style={{ fontSize: 11.5, color: 'var(--cs-muted)' }}>{doc.docType} | {doc.status}</span>
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <button type="button" className="cs-button cs-small" disabled={loadingDocId === doc.id} onClick={() => inspectCandidateDoc(doc)}>
+                            <Eye size={13} /> {loadingDocId === doc.id ? 'Opening...' : 'View'}
+                          </button>
+                          <button type="button" className="cs-button cs-small" disabled={loadingDocId === doc.id} onClick={() => inspectCandidateDoc(doc, { downloadOnly: true })}>
+                            <ArrowDownToLine size={13} /> Download
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 {detail.status === 'FINAL_AWARDED' ? (
                   <div className="cs-notice cs-success">
                     <Award size={18} />
@@ -183,6 +243,29 @@ export default function DeliberationBoard({ runtime }) {
           {detail && <ApplicationChat applicationId={detail.id} token={token} role="committee" />}
         </div>
       </div>
+
+      <RadixDialog
+        open={viewerOpen}
+        onOpenChange={open => {
+          setViewerOpen(open)
+          if (!open && viewerDoc?.url) {
+            URL.revokeObjectURL(viewerDoc.url)
+            setViewerDoc(null)
+          }
+        }}
+        title={viewerDoc?.fileName || 'Document Viewer'}
+        subtitle={viewerDoc?.docType || ''}
+      >
+        {viewerDoc && (
+          <DocumentViewer
+            blob={viewerDoc.blob}
+            blobUrl={viewerDoc.url}
+            fileName={viewerDoc.fileName}
+            mimeType={viewerDoc.mimeType}
+            minHeight={360}
+          />
+        )}
+      </RadixDialog>
     </div>
   )
 }
