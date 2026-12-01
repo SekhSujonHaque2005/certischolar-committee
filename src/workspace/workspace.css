@@ -456,6 +456,9 @@
   border-bottom: 3px solid #b45309;
 }
 .cs-horizon-header a, .cs-horizon-header .cs-brand-copy strong { color: #fafaf9; }
+.cs-horizon-header .cs-icon-button { color: #1c1917; background: #ffffff; border-color: rgba(255, 255, 255, 0.28); }
+.cs-horizon-header .cs-icon-button:hover,
+.cs-horizon-header .cs-icon-button.cs-icon-active { background: #fef3c7; color: #78350f; }
 .cs-horizon-header .cs-brand-copy small { color: #d6d3d1; }
 .cs-horizon-top {
   max-width: 1320px;

@@ -37,7 +37,7 @@ export default function Overview({ config, runtime }) {
   return (
     <div className="cs-section" style={{ display: 'grid', gap: 18 }}>
       <DoubleBezelCard
-        title="Scholarship Quorum & Governance Ledger"
+        title="Scholarship Decisions & Review Summary"
         subtitle={live ? config.description : `${config.description} (Sign in to load committee docket)`}
         action={
           <a className="cs-button cs-primary" href="#/deliberation">
@@ -89,12 +89,12 @@ export default function Overview({ config, runtime }) {
             </div>
           ) : (
             <p className="cs-muted" style={{ margin: '18px 0' }}>
-              {token ? 'No committee cases available yet in the active cycle.' : 'Sign in as a Committee Member to view live quorum metrics.'}
+              {token ? 'No committee cases available yet in the active cycle.' : 'Sign in as a Committee Member to view live decision progress.'}
             </p>
           )}
         </DoubleBezelCard>
 
-        <DoubleBezelCard title="Active Quorum Docket" subtitle="Ready for COI confirmation & final vote" action={<Award size={18} />}>
+        <DoubleBezelCard title="Applications Ready for Decision" subtitle="Ready for impartiality confirmation & final vote" action={<Award size={18} />}>
           <div style={{ display: 'grid', gap: 10 }}>
             {cases.length > 0 ? cases.slice(0, 4).map(row => (
               <a

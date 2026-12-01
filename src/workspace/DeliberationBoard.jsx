@@ -89,7 +89,7 @@ export default function DeliberationBoard({ runtime }) {
       setNotice({
         kind: 'success',
         text: res.data?.scholarPassport
-          ? `Quorum completed. Scholar Passport issued: ${res.data.scholarPassport.passportCode}`
+          ? `All required committee votes received. Scholar Passport issued: ${res.data.scholarPassport.passportCode}`
           : 'Committee vote recorded in official ledger.',
       })
       setRationale('')
@@ -147,15 +147,15 @@ export default function DeliberationBoard({ runtime }) {
             action={detail ? <RiskBadge score={detail.ruleEngineResult === 'ELIGIBLE' ? 10 : 42} level={detail.ruleEngineResult === 'ELIGIBLE' ? 'LOW' : 'MEDIUM'} /> : <Scale size={19} />}
           >
             {!detail ? (
-              <p className="cs-muted">Choose an application on the left to examine rubric evidence and record your quorum vote.</p>
+              <p className="cs-muted">Choose an application on the left to review applicant details and cast your decision.</p>
             ) : (
               <div style={{ display: 'grid', gap: 16 }}>
                 <div style={{ display: 'grid', gap: 8, padding: 14, borderRadius: 14, background: 'var(--cs-bg)', border: '1px solid var(--cs-line)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                    <strong>Committee Quorum Progress</strong>
+                    <strong>Committee Voting Progress</strong>
                     <span>{votes.length} of {quorum} votes recorded</span>
                   </div>
-                  <RadixProgress value={quorumPct} label="Committee quorum meter" />
+                  <RadixProgress value={quorumPct} label="Committee voting progress" />
                 </div>
 
                 <dl className="cs-record">
@@ -193,7 +193,7 @@ export default function DeliberationBoard({ runtime }) {
                 {detail.status === 'FINAL_AWARDED' ? (
                   <div className="cs-notice cs-success">
                     <Award size={18} />
-                    <span>Quorum award finalized. Scholar Passport issued under institutional seal.</span>
+                    <span>Award decision finalized. Scholar Passport has been issued.</span>
                   </div>
                 ) : (
                   <form onSubmit={submitVote} style={{ display: 'grid', gap: 12, paddingTop: 8, borderTop: '1px solid var(--cs-line)' }}>

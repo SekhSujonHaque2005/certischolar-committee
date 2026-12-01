@@ -18,11 +18,11 @@ const SettingsPage = lazy(() => import('./ui/SettingsPage.jsx'))
 
 const navItems = [
   { slug: '', title: 'Executive Desk', icon: House, lead: config.description },
-  { slug: 'deliberation', title: 'Deliberation Board', icon: Gavel, lead: 'Two-pane quorum meter, COI attestation, and Scholar Passport seal.' },
-  { slug: 'cases', title: 'Committee Docket', icon: Scale, lead: 'Inspect cases forwarded by verification officers.' },
+  { slug: 'deliberation', title: 'Deliberation Board', icon: Gavel, lead: 'Review candidate evidence, confirm impartiality, and cast your award vote.' },
+  { slug: 'cases', title: 'Committee Docket', icon: Scale, lead: 'Inspect applications forwarded by verification officers.' },
   { slug: 'passports', title: 'Scholar Passports', icon: Award, lead: 'Issued institutional award certificates.' },
-  { slug: 'inbox', title: 'Notices', icon: Bell, lead: 'Quorum assignment notices.' },
-  { slug: 'onboarding', title: 'Staff KYC', icon: ShieldCheck, lead: 'Committee credential verification status.' },
+  { slug: 'inbox', title: 'Notices', icon: Bell, lead: 'Decision assignment notices.' },
+  { slug: 'onboarding', title: 'Staff Verification', icon: ShieldCheck, lead: 'Upload your committee appointment ID for administrator approval.' },
   { slug: 'profile', title: 'Profile', icon: User, lead: 'Committee member profile.' },
   { slug: 'settings', title: 'Settings', icon: Settings2, lead: 'Display, language, notifications, and security.' },
 ]
