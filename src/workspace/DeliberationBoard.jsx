@@ -4,7 +4,7 @@ import { call, saveFile } from './api.js'
 import AiDraftButton from './ui/AiDraftButton.jsx'
 import ApplicationChat from './ui/ApplicationChat.jsx'
 import DocumentViewer, { detectDocumentInfo } from './ui/DocumentViewer.jsx'
-import { AriaListbox, DoubleBezelCard, RadixDialog, RadixProgress, RiskBadge } from './ui/RadixUI.jsx'
+import { AriaListbox, DoubleBezelCard, RadixDialog, RadixProgress, RiskBadge, VerificationGateCard } from './ui/RadixUI.jsx'
 
 export default function DeliberationBoard({ runtime }) {
   const token = runtime.token
@@ -104,6 +104,22 @@ export default function DeliberationBoard({ runtime }) {
   const votes = decisionCtx?.votes || []
   const quorum = decisionCtx?.quorum || 2
   const quorumPct = Math.min(100, Math.round((votes.length / Math.max(1, quorum)) * 100))
+
+  if (token && runtime.onboardingReady && (!runtime.onboarding || !runtime.onboarding.isVerified)) {
+    return (
+      <div className="cs-section" style={{ display: 'grid', gap: 18 }}>
+        <DoubleBezelCard
+          title="Governance Deliberation Board"
+          subtitle="Complete committee staff verification before voting on scholarship awards"
+        >
+          <VerificationGateCard
+            onboarding={runtime.onboarding}
+            workflowLabel="recording committee votes and issuing Scholar Passports"
+          />
+        </DoubleBezelCard>
+      </div>
+    )
+  }
 
   return (
     <div className="cs-section" style={{ display: 'grid', gap: 18 }}>
@@ -219,7 +235,7 @@ export default function DeliberationBoard({ runtime }) {
                 ) : (
                   <form onSubmit={submitVote} style={{ display: 'grid', gap: 12, paddingTop: 8, borderTop: '1px solid var(--cs-line)' }}>
                     <div className="cs-input">
-                      <label>Formal committee resolution</label>
+                      <label>Formal committee resolution<span className="cs-required-star" aria-hidden="true">*</span></label>
                       <AriaListbox
                         value={vote}
                         options={[
@@ -232,7 +248,7 @@ export default function DeliberationBoard({ runtime }) {
                     </div>
                     <div className="cs-input">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <label>Resolution rationale</label>
+                        <label>Resolution rationale<span className="cs-required-star" aria-hidden="true">*</span></label>
                         <AiDraftButton
                           token={token}
                           task="committee_rationale"
@@ -244,8 +260,8 @@ export default function DeliberationBoard({ runtime }) {
                       <textarea rows={3} required value={rationale} onChange={e => setRationale(e.target.value)} placeholder="State rubric reasoning for audit ledger..." />
                     </div>
                     <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
-                      <input type="checkbox" checked={coiConfirmed} onChange={e => setCoiConfirmed(e.target.checked)} />
-                      <span>I confirm no personal or financial conflict of interest with this candidate.</span>
+                      <input type="checkbox" required checked={coiConfirmed} onChange={e => setCoiConfirmed(e.target.checked)} />
+                      <span>I confirm no personal or financial conflict of interest with this candidate.<span className="cs-required-star" aria-hidden="true">*</span></span>
                     </label>
                     {notice && (
                       <div className={`cs-notice cs-${notice.kind}`}>
